@@ -61,6 +61,7 @@ jobs:
           retention-days: 7
 
   build:
+    name: build (${{ matrix.system }}, ${{ matrix.runner }})
     needs: prepare
     if: needs.prepare.outputs.changed == 'true' || github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     strategy:
@@ -73,6 +74,9 @@ jobs:
             runner: ubuntu-24.04-arm
           - system: x86_64-darwin
             runner: macos-15-intel
+            # Nix 2.36 dropped x86_64-darwin, so install the last release with an Intel Mac installer.
+            nix_install_url: https://releases.nixos.org/nix/nix-2.35.6/install
+            nix_install_sha256: 6f7bf206efb54cd4941fb274930dbc74fdfc16fcb06757ef261c8d7d69cfd60e
           - system: aarch64-darwin
             runner: macos-15
     runs-on: ${{ matrix.runner }}
@@ -87,6 +91,8 @@ jobs:
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
         with:
           github_access_token: ${{ github.token }}
+          install_url: ${{ matrix.nix_install_url }}
+          install_sha256: ${{ matrix.nix_install_sha256 }}
       - name: Check flake and build package
         env:
           SYSTEM: ${{ matrix.system }}
