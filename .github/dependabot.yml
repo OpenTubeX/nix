@@ -12,3 +12,8 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      # Nixpkgs 26.05 is the last release supporting Intel Macs, so keep this
+      # input on its branch and only take revision updates.
+      - dependency-name: nixpkgs-x86_64-darwin
+        versions: [">= 26.11"]
