@@ -6,7 +6,7 @@
     # Nixpkgs 26.05 is the last release supporting Intel Macs. Pin it for
     # x86_64-darwin only, so the other systems keep receiving updates after
     # 26.05 reaches its end of life.
-    nixpkgs-x86_64-darwin.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-x86_64-darwin.url = "github:NixOS/nixpkgs/nixos-26.11";
   };
 
   outputs =
