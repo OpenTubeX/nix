@@ -1,127 +1,101 @@
 # OpenTubeX Nix packages
 
-This repository packages the official
-[OpenTubeX](https://github.com/OpenTubeX/OpenTubeX) releases for NixOS, Linux,
-and macOS. It provides a Nix flake and overlay, using the release binaries
-with their bundled Electron runtime.
+A Nix flake and overlay for OpenTubeX on NixOS, other Linux distributions, and
+macOS. The package wraps the official release builds with their bundled
+Electron.
 
-| Platform | Architectures |
-| --- | --- |
-| NixOS and Linux | `x86_64-linux`, `aarch64-linux` |
-| macOS 14 or later | `x86_64-darwin` for Intel, `aarch64-darwin` for Apple Silicon |
+| Platform          | Systems                                                       |
+| ----------------- | ------------------------------------------------------------- |
+| Linux             | `x86_64-linux`, `aarch64-linux`                               |
+| macOS 14 or newer | `x86_64-darwin` for Intel, `aarch64-darwin` for Apple Silicon |
 
-## Install OpenTubeX
+On Linux, the package adds desktop icons and the `opentubex://` link handler,
+and its launcher provides FFmpeg, FFprobe, and yt-dlp from Nixpkgs. On macOS,
+it installs `Applications/OpenTubeX.app` with the release's ad-hoc signature and
+an `opentubex` command.
 
-Install [Nix](https://nixos.org/download/) and enable `nix-command` and
-`flakes`. For a standalone Nix installation, add this to
-`~/.config/nix/nix.conf`:
+## Install
+
+These commands need the `nix-command` and `flakes` features. With a standalone
+Nix installation, enable them in `~/.config/nix/nix.conf`:
 
 ```conf
 experimental-features = nix-command flakes
 ```
 
-Then install OpenTubeX in your user profile:
+Install OpenTubeX into your profile, or run it once without installing:
 
 ```sh
 nix profile add github:OpenTubeX/nix#opentubex
-opentubex
-```
-
-To run it without adding it to your profile:
-
-```sh
 nix run github:OpenTubeX/nix#opentubex
 ```
 
-The Linux package includes desktop icons and the `opentubex://` URL handler.
-Its launcher supplies Nix-built FFmpeg, FFprobe, and yt-dlp. On macOS, the
-package includes `Applications/OpenTubeX.app` and the `opentubex` command,
-preserving the release's ad-hoc signature.
+Update a profile installation with `nix profile upgrade opentubex`. If you
+installed it without `#opentubex`, `nix profile list` shows the name to use.
 
-### Declarative installation
+### NixOS, nix-darwin, and Home Manager
 
-Add this input to your existing configuration flake:
+Add the flake to your configuration's inputs:
 
 ```nix
 inputs.opentubex.url = "github:OpenTubeX/nix";
 ```
 
-Pass your flake inputs to your NixOS or nix-darwin modules with
-`specialArgs = { inherit inputs; };`, then add a module like this:
+Pass the inputs to your modules with `specialArgs = { inherit inputs; };`
+(`extraSpecialArgs` for standalone Home Manager), then add the package:
 
 ```nix
 { inputs, pkgs, ... }:
 {
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
   environment.systemPackages = [
     inputs.opentubex.packages.${pkgs.stdenv.hostPlatform.system}.opentubex
   ];
 }
 ```
 
-For standalone Home Manager, pass `extraSpecialArgs = { inherit inputs; };`
-and use `home.packages` instead of `environment.systemPackages`.
+Home Manager uses `home.packages` instead of `environment.systemPackages`. To
+update, run `nix flake update opentubex` and rebuild.
 
-An overlay is also available as `inputs.opentubex.overlays.default`. Adding it
-to `nixpkgs.overlays` exposes `pkgs.opentubex` using your own Nixpkgs version.
-The package outputs above use this repository's tested Nixpkgs pin.
+The package outputs use this flake's tested Nixpkgs pin. To build against your
+own Nixpkgs instead, add `inputs.opentubex.overlays.default` to
+`nixpkgs.overlays` and use `pkgs.opentubex`.
 
-## Update OpenTubeX
+## Channels
 
-For the profile installation above:
+The flake only follows releases. There is no nightly package.
 
-```sh
-nix profile upgrade opentubex
-```
+Most systems use Nixpkgs unstable. Intel Macs use the separate
+`nixpkgs-x86_64-darwin` input, pinned to Nixpkgs 26.05, the last release that
+supports `x86_64-darwin`. Keep that in mind when you override either input.
 
-If you installed the default output without `#opentubex`, check
-`nix profile list` and use the name shown there.
+## Publishing
 
-For a declarative installation, update the input from your configuration
-directory and rebuild your NixOS, nix-darwin, or Home Manager configuration:
+When a release in [OpenTubeX/OpenTubeX](https://github.com/OpenTubeX/OpenTubeX)
+is published, it sends this repository an `opentubex-release` dispatch with the
+tag. The **Build and update Nix packages** workflow then:
 
-```sh
-nix flake update opentubex
-```
+1. writes the release version, asset names, and SHA-256 digests to
+   `release.json`, and refuses releases older than the current one;
+2. builds the package on all four systems and checks the bundled runtime;
+3. checks the signatures of both macOS app bundles;
+4. commits the new `release.json` to `main` in a GitHub-signed commit once
+   everything passes, unless `main` changed in the meantime.
 
-New releases are pinned automatically in this repository. Existing
-installations update when you run the commands above. There is currently no
-nightly package channel.
-
-The package outputs use Nixpkgs unstable, except on Intel Macs: those use the
-separate `nixpkgs-x86_64-darwin` input, pinned to Nixpkgs 26.05, the last
-release supporting `x86_64-darwin`. Keep that in mind when overriding either
-input or using the overlay.
-
-## How publishing works
-
-After an OpenTubeX release is published, the application repository sends an
-`opentubex-release` repository dispatch containing the exact release tag.
-The **Build and update Nix packages** workflow can also be run manually with
-an optional `releaseTag`. Without a tag, it selects the latest published
-release.
-
-For a release update, the workflow:
-
-1. records the release version, asset names, and SHA-256 digests in
-   `release.json`, refusing releases older than the current pin;
-2. builds the packages and checks the bundled runtime on native runners for
-   all four platforms, verifying each downloaded asset against its digest;
-3. verifies both macOS bundle signatures;
-4. publishes the new pin in a GitHub-signed commit only after all builds and
-   checks pass, provided the tested branch revision has not changed.
+You can also run the workflow manually. Without a `releaseTag` it uses the
+latest release.
 
 ## Maintainer setup
 
-Enable GitHub Actions in this repository. The workflow uses the built-in
-`GITHUB_TOKEN`, with write access limited to the publishing job. Manual
-updates need no additional secrets, signing keys, or binary cache. The
-OpenTubeX application repository uses its existing `PUSH_TOKEN` secret to
-send cross-repository dispatches. That token needs write access to this
-repository.
+- The workflow only uses the automatic `GITHUB_TOKEN` and needs no other
+  secrets, signing keys, or binary cache.
+- The `PUSH_TOKEN` secret in OpenTubeX/OpenTubeX needs write access to this
+  repository to send the dispatches.
 
-To prepare and check an update locally, install Python 3, the
-[GitHub CLI](https://cli.github.com/), and Nix, then run:
+## Tests
+
+The workflow also builds and checks every push and pull request. To prepare and
+check an update locally, install Python 3, the
+[GitHub CLI](https://cli.github.com), and Nix, then run:
 
 ```sh
 python3 scripts/update.py
@@ -131,6 +105,5 @@ nix flake check --no-build --all-systems
 nix build .#opentubex --print-build-logs
 ```
 
-Use `python3 scripts/update.py --tag v0.34.1-beta` to select a particular
-published release. The local build checks the host platform; CI checks all
-four platforms before an automated release update is published.
+`scripts/update.py --tag v0.34.1-beta` selects a specific release. A local build
+only covers your own system.
