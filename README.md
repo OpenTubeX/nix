@@ -60,6 +60,28 @@ The package outputs use this flake's tested Nixpkgs pin. To build against your
 own Nixpkgs instead, add `inputs.opentubex.overlays.default` to
 `nixpkgs.overlays` and use `pkgs.opentubex`.
 
+### Configurations without flakes
+
+A configuration that doesn't use flakes, such as a plain
+`/etc/nixos/configuration.nix`, can build the package from this repository
+directly. This needs no experimental features:
+
+```nix
+{ pkgs, ... }:
+{
+  environment.systemPackages = [
+    (pkgs.callPackage (builtins.fetchTarball
+      "https://github.com/OpenTubeX/nix/archive/main.tar.gz"
+      + "/package.nix") { })
+  ];
+}
+```
+
+Home Manager uses `home.packages` instead of `environment.systemPackages`. The
+package builds with your configuration's Nixpkgs instead of this flake's tested
+pin. Nix downloads this repository again once its cached copy is older than an
+hour (the `tarball-ttl` setting), so rebuilding installs new releases.
+
 ## Channels
 
 The flake only follows releases. There is no nightly package.
