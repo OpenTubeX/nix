@@ -62,25 +62,30 @@ own Nixpkgs instead, add `inputs.opentubex.overlays.default` to
 
 ### Configurations without flakes
 
-A configuration that doesn't use flakes, such as a plain
-`/etc/nixos/configuration.nix`, can build the package from this repository
-directly. This needs no experimental features:
+A NixOS configuration that doesn't use flakes, such as a plain
+`/etc/nixos/configuration.nix`, can add this repository as a Nix channel. This
+needs no experimental features. Add the channel:
+
+```sh
+sudo nix-channel --add https://github.com/OpenTubeX/nix/archive/main.tar.gz opentubex
+sudo nix-channel --update opentubex
+```
+
+Then add the package to your configuration:
 
 ```nix
 { pkgs, ... }:
 {
   environment.systemPackages = [
-    (pkgs.callPackage (builtins.fetchTarball
-      "https://github.com/OpenTubeX/nix/archive/main.tar.gz"
-      + "/package.nix") { })
+    (pkgs.callPackage <opentubex/package.nix> { })
   ];
 }
 ```
 
 Home Manager uses `home.packages` instead of `environment.systemPackages`. The
 package builds with your configuration's Nixpkgs instead of this flake's tested
-pin. Nix downloads this repository again once its cached copy is older than an
-hour (the `tarball-ttl` setting), so rebuilding installs new releases.
+pin. Rebuilds don't need network access for the channel. To update OpenTubeX
+along with the rest of the system, run `sudo nixos-rebuild switch --upgrade-all`.
 
 ## Channels
 
