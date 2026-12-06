@@ -86,6 +86,7 @@ Home Manager uses `home.packages` instead of `environment.systemPackages`. The
 package builds with your configuration's Nixpkgs instead of this flake's tested
 pin. Rebuilds don't need network access for the channel. To update OpenTubeX
 along with the rest of the system, run `sudo nixos-rebuild switch --upgrade-all`.
+Nix checks the channel for a new release at most once an hour.
 
 ## Channels
 
