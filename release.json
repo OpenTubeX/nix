@@ -1,22 +1,22 @@
 {
-  "version": "0.38.7-beta",
-  "tag": "v0.38.7-beta",
+  "version": "0.39.0-beta",
+  "tag": "v0.39.0-beta",
   "sources": {
     "x86_64-linux": {
-      "name": "opentubex_0.38.7_beta_amd64.deb",
-      "hash": "sha256-ZOK14SAmmGLaeme8aB2+ariLs5VeTLDcp3rEF8m5Y7s="
+      "name": "opentubex_0.39.0_beta_amd64.deb",
+      "hash": "sha256-s+d4K3kLR46ixJga8OZCxuTdj0vexkW8tDNlrCpbaNw="
     },
     "aarch64-linux": {
-      "name": "opentubex_0.38.7_beta_arm64.deb",
-      "hash": "sha256-ehMX1wypscFWvnshTq0kHV6W+fDJ3CSEpAvBcfn2Exw="
+      "name": "opentubex_0.39.0_beta_arm64.deb",
+      "hash": "sha256-e2TL96aLDnpFqCEmIpENvkQKBRjX1I7H2YEPPJr01TI="
     },
     "x86_64-darwin": {
-      "name": "opentubex-0.38.7-beta-mac-x64.zip",
-      "hash": "sha256-vqkDHS8/Vv2Qxm5cIbyIlAAAXl61gEPPfKhKOVRH4io="
+      "name": "opentubex-0.39.0-beta-mac-x64.zip",
+      "hash": "sha256-jbBM8bOHLf1tElj+VK7LhbXQPHdmah2djufkwShqH08="
     },
     "aarch64-darwin": {
-      "name": "opentubex-0.38.7-beta-mac-arm64.zip",
-      "hash": "sha256-Dfor8l5YQ+RWkIGIl/o2AR/lxE0/S0NENbAA9exjfb8="
+      "name": "opentubex-0.39.0-beta-mac-arm64.zip",
+      "hash": "sha256-uN1W+rC/OWxOdPFsEsuRAgxowbOmEmaW/odGUZ9Z9bQ="
     }
   }
 }
